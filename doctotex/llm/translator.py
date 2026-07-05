@@ -1,5 +1,6 @@
 import json
 import re
+from typing import Callable
 from doctotex.core.state import TranslationState
 
 
@@ -21,6 +22,6 @@ def parse_llm_response(response_text: str, state: TranslationState) -> str:
     return response_text  # Fallback
 
 
-def translate_chunk(chunk: str, state: TranslationState, client_wrapper=None) -> str:
+def translate_chunk(chunk: str, state: TranslationState, client_wrapper: "Callable[..., str] | None" = None) -> str:
     # client_wrapper would be a callable injecting the prompt to the real LLM API
-    pass  # Stubbed for tests
+    return ""  # Stubbed for tests
