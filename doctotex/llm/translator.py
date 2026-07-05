@@ -1,0 +1,26 @@
+import json
+import re
+from doctotex.core.state import TranslationState
+
+
+def parse_llm_response(response_text: str, state: TranslationState) -> str:
+    state_match = re.search(r'<state_updates>(.*?)</state_updates>', response_text, re.DOTALL)
+    if state_match:
+        try:
+            updates = json.loads(state_match.group(1).strip())
+            for key, val in updates.get("citations", {}).items():
+                state.add_citation(key, val)
+            for key, val in updates.get("labels", {}).items():
+                state.labels[key] = val
+        except json.JSONDecodeError:
+            pass  # In a real system, add logging here
+
+    latex_match = re.search(r'<latex_code>(.*?)</latex_code>', response_text, re.DOTALL)
+    if latex_match:
+        return latex_match.group(1).strip()
+    return response_text  # Fallback
+
+
+def translate_chunk(chunk: str, state: TranslationState, client_wrapper=None) -> str:
+    # client_wrapper would be a callable injecting the prompt to the real LLM API
+    pass  # Stubbed for tests
