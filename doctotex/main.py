@@ -1,12 +1,11 @@
 import os
 from doctotex.core.state import TranslationState
 from doctotex.parser.chunker import chunk_document
-from doctotex.llm.translator import translate_chunk
+from doctotex.llm.translator import translate_chunk  # noqa: F401
 from doctotex.compiler.latex_runner import compile_latex
 
-def convert_document(docx_path: str, output_dir: str):
-    if not os.path.exists(output_dir):
-        os.makedirs(output_dir)
+def convert_document(docx_path: str, output_dir: str) -> None:
+    os.makedirs(output_dir, exist_ok=True)
 
     chunks = chunk_document(docx_path)
     state = TranslationState()
@@ -21,4 +20,9 @@ def convert_document(docx_path: str, output_dir: str):
 
     final_latex += "\\end{document}"
 
-    compile_latex(final_latex, output_dir)
+    success = compile_latex(final_latex, output_dir)
+    if not success:
+        raise RuntimeError(
+            f"compile_latex failed for output directory '{output_dir}'. "
+            "Check that pdflatex is installed or configure a fallback tool."
+        )
