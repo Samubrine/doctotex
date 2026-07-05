@@ -47,16 +47,15 @@ def test_parse_llm_response_invalid_json_does_not_raise():
     assert state.citations == {}
 
 
-def test_parse_llm_response_no_latex_tag_returns_full_text():
+def test_parse_llm_response_no_latex_tag_returns_empty_string():
     mock_response = "\\section{Raw}"
     state = TranslationState()
     latex = parse_llm_response(mock_response, state)
-    assert "\\section{Raw}" in latex
+    assert latex == ""
 
 
 def test_translate_chunk_returns_string():
     state = TranslationState()
     result = translate_chunk("Some paragraph text.", state)
-    # Without a real client, stub returns None or a string; we accept both
-    # but the function must exist and be callable
-    assert result is None or isinstance(result, str)
+    # stub returns str (empty string when no real LLM client is provided)
+    assert isinstance(result, str)

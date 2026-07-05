@@ -19,7 +19,7 @@ def parse_llm_response(response_text: str, state: TranslationState) -> str:
     latex_match = re.search(r'<latex_code>(.*?)</latex_code>', response_text, re.DOTALL)
     if latex_match:
         return latex_match.group(1).strip()
-    return response_text  # Fallback
+    return ""  # Fallback: no <latex_code> tag found; return empty string to avoid injecting raw prose into LaTeX
 
 
 def translate_chunk(chunk: str, state: TranslationState, client_wrapper: "Callable[..., str] | None" = None) -> str:

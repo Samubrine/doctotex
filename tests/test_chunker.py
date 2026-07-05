@@ -1,4 +1,3 @@
-import pytest
 from doctotex.parser.chunker import chunk_document
 
 

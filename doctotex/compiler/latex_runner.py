@@ -6,14 +6,18 @@ def compile_latex(latex_content: str, output_dir: str) -> bool:
     with open(tex_path, "w", encoding="utf-8") as f:
         f.write(latex_content)
 
-    try:
-        # Require pdflatex to be installed on system
-        result = subprocess.run(
-            ["pdflatex", "-interaction=nonstopmode", "-output-directory", output_dir, tex_path],
-            capture_output=True,
-            text=True
-        )
-        return result.returncode == 0
-    except FileNotFoundError:
-        # pdflatex not found
-        return False
+    for engine in ["pdflatex", "xelatex"]:
+        try:
+            result = subprocess.run(
+                [engine, "-interaction=nonstopmode", "-output-directory", output_dir, tex_path],
+                capture_output=True,
+                text=True,
+                timeout=120,
+            )
+            if result.returncode == 0:
+                return True
+        except FileNotFoundError:
+            continue
+        except subprocess.TimeoutExpired:
+            continue
+    return False
