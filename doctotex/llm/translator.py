@@ -39,10 +39,10 @@ def translate_chunk(chunk: str, state: TranslationState, client_wrapper: "Callab
         raise ValueError("OPENAI_API_KEY environment variable is required if no client_wrapper is provided")
         
     client = LLMClient(api_key=api_key)
-    response_text = client.chat_completion(
-        messages=[{"role": "user", "content": prompt}],
-        system=SYSTEM_PROMPT,
-        model="claude-3-5-sonnet-20241022",
+    response_text = client.complete(
+        messages=[{"role": "system", "content": SYSTEM_PROMPT}, {"role": "user", "content": prompt}],
+        
+        model=os.environ.get("LLM_MODEL", "gpt-4o-mini"),
         temperature=0.0
     )
     

@@ -46,14 +46,14 @@ def test_parse_llm_response_invalid_json():
 def test_translate_chunk_no_wrapper(MockClient):
     # Setup mock
     mock_instance = MockClient.return_value
-    mock_instance.chat_completion.return_value = "<latex_code>\section{Test}</latex_code>"
-    
+    mock_instance.complete.return_value = "<latex_code>\section{Test}</latex_code>"
+
     state = TranslationState()
     result = translate_chunk("Some paragraph text.", state)
-    
+
     assert result == "\section{Test}"
     MockClient.assert_called_once_with(api_key="fake_key")
-    mock_instance.chat_completion.assert_called_once()
+    mock_instance.complete.assert_called_once()
     
 def test_translate_chunk_with_wrapper():
     state = TranslationState()
