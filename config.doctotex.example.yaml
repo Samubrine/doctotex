@@ -1,0 +1,15 @@
+# doctotex Configuration File
+# Copy this file to config.doctotex.yaml in your working directory
+
+# Interaction mode:
+# - auto: run automatically without pauses
+# - co-pilot: pause at key milestones (pre-translation, post-translation, compile error)
+# - step-by-step: pause after every chunk
+mode: auto
+
+# Template class (from templates/registry.py)
+# Built-in options: article, neurips, iclr
+template: article
+
+# Optional context passed to the LLM (e.g. topic, style, target audience)
+context: ""
