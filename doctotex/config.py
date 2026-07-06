@@ -1,7 +1,8 @@
 from __future__ import annotations
 
 import os
-from dataclasses import dataclass, field
+import dataclasses
+from dataclasses import dataclass
 
 import yaml
 
@@ -35,6 +36,6 @@ def load_config(path: str | None = None) -> DoctotexConfig:
     with open(path, encoding="utf-8") as fh:
         data = yaml.safe_load(fh) or {}
 
-    known_fields = {f.name for f in DoctotexConfig.__dataclass_fields__.values()}  # type: ignore[attr-defined]
-    filtered = {k: v for k, v in data.items() if k in known_fields}
+    known_fields = {f.name for f in dataclasses.fields(DoctotexConfig)}
+    filtered = {k: str(v) for k, v in data.items() if k in known_fields}
     return DoctotexConfig(**filtered)
