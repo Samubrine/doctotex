@@ -1,7 +1,11 @@
 import json
 import re
+import os
 from typing import Callable
+
 from doctotex.core.state import TranslationState
+from doctotex.llm.client import LLMClient
+from doctotex.llm.prompts import build_translation_prompt, SYSTEM_PROMPT
 
 
 def parse_llm_response(response_text: str, state: TranslationState) -> str:
@@ -23,5 +27,23 @@ def parse_llm_response(response_text: str, state: TranslationState) -> str:
 
 
 def translate_chunk(chunk: str, state: TranslationState, client_wrapper: "Callable[..., str] | None" = None) -> str:
-    # client_wrapper would be a callable injecting the prompt to the real LLM API
-    return ""  # Stubbed for tests
+    # Use backward compatible wrapper if provided
+    if client_wrapper is not None:
+        return client_wrapper(chunk, state)
+        
+    # Use our builtin LLMClient
+    prompt = build_translation_prompt(chunk, state)
+    
+    api_key = os.environ.get("OPENAI_API_KEY")
+    if not api_key:
+        raise ValueError("OPENAI_API_KEY environment variable is required if no client_wrapper is provided")
+        
+    client = LLMClient(api_key=api_key)
+    response_text = client.chat_completion(
+        messages=[{"role": "user", "content": prompt}],
+        system=SYSTEM_PROMPT,
+        model="claude-3-5-sonnet-20241022",
+        temperature=0.0
+    )
+    
+    return parse_llm_response(response_text, state)
